@@ -127,6 +127,12 @@ export const polkadot: Record<string, TrackInfo[]> = {
       text: 'Origin able to dispatch a whitelisted call'
     },
     {
+      id: 2,
+      name: 'wish_for_change',
+      origin: { Origins: 'WishForChange' },
+      text: 'Origin for signaling that the network wishes for some change'
+    },
+    {
       id: 10,
       name: 'staking_admin',
       origin: { Origins: 'StakingAdmin' },
@@ -161,6 +167,18 @@ export const polkadot: Record<string, TrackInfo[]> = {
       name: 'auction_admin',
       origin: { Origins: 'AuctionAdmin' },
       text: 'Origin for starting auctions'
+    },
+    {
+      id: 16,
+      name: 'technical_maintenance',
+      origin: { Origins: 'TechnicalMaintenance' },
+      text: 'Origin for technical maintenance of operational values across system pallets, where the change moves no funds and sets no monetary policy'
+    },
+    {
+      id: 17,
+      name: 'prosperity_emergency',
+      origin: { Origins: 'ProsperityEmergency' },
+      text: 'Origin for guarding the monetary mechanisms around Prosperity, operating their circuit breakers when something goes wrong'
     },
     {
       id: 20,
