@@ -3,12 +3,15 @@
 
 /// <reference types="@polkadot/dev-test/globals.d.ts" />
 
-import type { PalletReferendaCurve } from '@polkadot/types/lookup';
+import type { ApiPromise } from '@polkadot/api';
+import type { PalletReferendaCurve, PalletReferendaTrackDetails } from '@polkadot/types/lookup';
 import type { BN } from '@polkadot/util';
+import type { TrackDescription } from './types.js';
 
+import { KUSAMA_ASSET_HUB_GENESIS, KUSAMA_GENESIS, POLKADOT_ASSET_HUB_GENESIS } from '@polkadot/apps-config';
 import { BN_BILLION, BN_ZERO, bnToBn } from '@polkadot/util';
 
-import { curveDelay, curveThreshold } from './util.js';
+import { curveDelay, curveThreshold, getRawTrackName, getTrackInfo, getTrackName } from './util.js';
 
 function curveLinear (ceil: BN | string | number, floor: BN | string | number, length: BN | string | number): PalletReferendaCurve {
   return {
@@ -127,5 +130,84 @@ describe('curveDelay', (): void => {
         curveDelay(rootCurve, bnToBn(75), bnToBn(100)).toString()
       ).toEqual('200000000'); // 20% through
     });
+  });
+});
+
+// The runtime pads track names out to a fixed width, so they arrive with trailing NULs
+function padName (name: string): PalletReferendaTrackDetails {
+  return { name: name.padEnd(25, '\u0000') } as unknown as PalletReferendaTrackDetails;
+}
+
+function mockTracks (...names: [number, string][]): TrackDescription[] {
+  return names.map(([id, name]): TrackDescription => ({
+    graph: { approval: [], support: [], x: [] },
+    id: bnToBn(id),
+    info: padName(name)
+  }));
+}
+
+function mockApi (genesisHash: string): ApiPromise {
+  return { genesisHash: { toHex: () => genesisHash } } as unknown as ApiPromise;
+}
+
+describe('getRawTrackName', (): void => {
+  it('strips the NUL padding the runtime applies', (): void => {
+    expect(
+      getRawTrackName(padName('referendum_killer'))
+    ).toEqual('referendum_killer');
+  });
+
+  it('leaves an unpadded name alone', (): void => {
+    expect(
+      getRawTrackName({ name: 'root' } as unknown as PalletReferendaTrackDetails)
+    ).toEqual('root');
+  });
+});
+
+describe('getTrackName', (): void => {
+  it('does not carry the NUL padding into the display name', (): void => {
+    expect(
+      getTrackName(bnToBn(21), padName('referendum_killer'))
+    ).toEqual('21 / Referendum Killer');
+  });
+});
+
+describe('getTrackInfo', (): void => {
+  const tracks = mockTracks([0, 'root'], [2, 'wish_for_change'], [21, 'referendum_killer']);
+
+  it('resolves an origin despite the NUL padding', (): void => {
+    expect(
+      getTrackInfo(mockApi(KUSAMA_GENESIS), 'kusama', 'referenda', tracks, 21)?.origin
+    ).toEqual({ Origins: 'ReferendumKiller' });
+  });
+
+  it('resolves the system origin for root', (): void => {
+    expect(
+      getTrackInfo(mockApi(KUSAMA_GENESIS), 'kusama', 'referenda', tracks, 0)?.origin
+    ).toEqual({ system: 'Root' });
+  });
+
+  it('knows about the wish_for_change track', (): void => {
+    expect(
+      getTrackInfo(mockApi(KUSAMA_GENESIS), 'kusama', 'referenda', tracks, 2)?.origin
+    ).toEqual({ Origins: 'WishForChange' });
+  });
+
+  it('resolves on the Kusama Asset Hub, where governance now lives', (): void => {
+    expect(
+      getTrackInfo(mockApi(KUSAMA_ASSET_HUB_GENESIS), 'statemine', 'referenda', tracks, 21)?.origin
+    ).toEqual({ Origins: 'ReferendumKiller' });
+  });
+
+  it('resolves on the Polkadot Asset Hub', (): void => {
+    expect(
+      getTrackInfo(mockApi(POLKADOT_ASSET_HUB_GENESIS), 'statemint', 'referenda', tracks, 21)?.origin
+    ).toEqual({ Origins: 'ReferendumKiller' });
+  });
+
+  it('resolves the Polkadot Asset Hub specific tracks', (): void => {
+    expect(
+      getTrackInfo(mockApi(POLKADOT_ASSET_HUB_GENESIS), 'statemint', 'referenda', mockTracks([16, 'technical_maintenance']), 16)?.origin
+    ).toEqual({ Origins: 'TechnicalMaintenance' });
   });
 });
