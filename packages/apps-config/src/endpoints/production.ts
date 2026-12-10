@@ -15,6 +15,7 @@ export const zkVerifyParas: Omit<EndpointOption, 'teleport'>[] = [
     info: 'VFlow',
     paraId: 1,
     providers: {
+      Dwellir: 'wss://vflow-rpc.n.dwellir.com',
       zkVerify: 'wss://vflow-rpc.zkverify.io'
     },
     relayName: 'zkVerify',
@@ -707,6 +708,7 @@ export const prodChains: Omit<EndpointOption, 'teleport'>[] = [
       ...zkVerifyParas
     ],
     providers: {
+      Dwellir: 'wss://zkverify-rpc.n.dwellir.com',
       zkverify: 'wss://zkverify-rpc.zkverify.io'
     },
     text: 'zkVerify',
