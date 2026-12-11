@@ -224,17 +224,6 @@ export const testChains: Omit<EndpointOption, 'teleport'>[] = [
     }
   },
   {
-    info: 'creditcoin-testnet',
-    providers: {
-      'Creditcoin Foundation': 'wss://rpc.cc3-testnet.creditcoin.network/ws'
-    },
-    text: 'Creditcoin Testnet',
-    ui: {
-      color: '#9cffaa',
-      logo: chainsCreditcoinTestPNG
-    }
-  },
-  {
     info: 'Crust Maxwell',
     providers: {
       // 'Crust Network': 'wss://api.crust.network/', // https://github.com/polkadot-js/apps/issues/8060
@@ -244,6 +233,17 @@ export const testChains: Omit<EndpointOption, 'teleport'>[] = [
     ui: {
       color: '#2E333B',
       logo: nodesCrustMaxwellSVG
+    }
+  },
+  {
+    info: 'creditcoin-testnet',
+    providers: {
+      'Creditcoin Foundation': 'wss://rpc.cc3-testnet.creditcoin.network/ws'
+    },
+    text: 'CTC Chain Testnet',
+    ui: {
+      color: '#9cffaa',
+      logo: chainsCreditcoinTestPNG
     }
   },
   {

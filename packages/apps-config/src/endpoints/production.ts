@@ -187,17 +187,6 @@ export const prodChains: Omit<EndpointOption, 'teleport'>[] = [
     }
   },
   {
-    info: 'creditcoin',
-    providers: {
-      'Creditcoin Foundation': 'wss://mainnet3.creditcoin.network'
-    },
-    text: 'Creditcoin',
-    ui: {
-      color: '#2D353F',
-      logo: chainsCreditcoinPNG
-    }
-  },
-  {
     info: 'crown-sterling',
     providers: {
       // 'Crown Sterling': 'wss://blockchain.crownsterling.io' https://github.com/polkadot-js/apps/issues/10289
@@ -221,6 +210,17 @@ export const prodChains: Omit<EndpointOption, 'teleport'>[] = [
     ui: {
       color: '#ff8812',
       logo: nodesCrustSVG
+    }
+  },
+  {
+    info: 'creditcoin',
+    providers: {
+      'Creditcoin Foundation': 'wss://mainnet3.creditcoin.network'
+    },
+    text: 'CTC Chain',
+    ui: {
+      color: '#2D353F',
+      logo: chainsCreditcoinPNG
     }
   },
   {
