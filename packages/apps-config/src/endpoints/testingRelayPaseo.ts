@@ -360,8 +360,7 @@ export const testParasPaseoCommon: EndpointOption[] = [
     paraId: 1004,
     providers: {
       'Gatotech Unlimited': 'wss://people-paseo.gatotech.network',
-      Rotko: 'wss://people-paseo.rotko.net',
-      interweb: 'wss://rpc.interweb-it.com/people-paseo'
+      Rotko: 'wss://people-paseo.rotko.net'
     },
     relayName: 'paseo',
     teleport: [-1],
@@ -386,8 +385,7 @@ export const testRelayPaseo: EndpointOption = {
   providers: {
     Dwellir: 'wss://paseo-rpc.n.dwellir.com',
     StakeWorld: 'wss://rpc-paseo.stakeworld.io',
-    TurboFlakes: 'wss://paseo-v2.rpc.turboflakes.io',
-    interweb: 'wss://rpc.interweb-it.com/paseo'
+    TurboFlakes: 'wss://paseo-v2.rpc.turboflakes.io'
     // 'light client': 'light://substrate-connect/paseo'
   },
   teleport: getTeleports(testParasPaseoCommon),
