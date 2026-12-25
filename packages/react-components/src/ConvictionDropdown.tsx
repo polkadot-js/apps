@@ -1,9 +1,9 @@
 // Copyright 2017-2026 @polkadot/react-components authors & contributors
 // SPDX-License-Identifier: Apache-2.0
 
-import React, { useRef } from 'react';
+import React, { useMemo } from 'react';
 
-import { useBlockInterval } from '@polkadot/react-hooks';
+import { useBlockInterval, useStakingAsyncApis } from '@polkadot/react-hooks';
 import { calcBlockTime } from '@polkadot/react-hooks/useBlockTime';
 import { BN, BN_ZERO } from '@polkadot/util';
 
@@ -20,14 +20,14 @@ export interface Props {
 
 export const CONVICTIONS = [1, 2, 4, 8, 16, 32].map((lock, index): [value: number, duration: number, durationBn: BN] => [index + 1, lock, new BN(lock)]);
 
-function createOptions (blockTime: BN, voteLockingPeriod: BN, t: (key: string, options?: { replace: Record<string, unknown> }) => string): { text: string; value: number }[] {
+function createOptions (blockTime: BN | null, voteLockingPeriod: BN, t: (key: string, options?: { replace: Record<string, unknown> }) => string): { text: string; value: number }[] {
   return [
     { text: t('0.1x voting balance, no lockup period'), value: 0 },
     ...CONVICTIONS.map(([value, duration, durationBn]): { text: string; value: number } => ({
       text: t('{{value}}x voting balance, locked for {{duration}}x duration{{period}}', {
         replace: {
           duration,
-          period: voteLockingPeriod && voteLockingPeriod.gt(BN_ZERO)
+          period: blockTime && voteLockingPeriod && voteLockingPeriod.gt(BN_ZERO)
             ? ` (${calcBlockTime(blockTime, durationBn.mul(voteLockingPeriod), t)[1]})`
             : '',
           value
@@ -40,15 +40,21 @@ function createOptions (blockTime: BN, voteLockingPeriod: BN, t: (key: string, o
 
 function Convictions ({ className = '', label, onChange, value, voteLockingPeriod }: Props): React.ReactElement<Props> | null {
   const { t } = useTranslation();
-  const blockTime = useBlockInterval();
-  const optionsRef = useRef(createOptions(blockTime, voteLockingPeriod, t));
+  const { isStakingAsync, rcApi } = useStakingAsyncApis();
+  const blockTime = useBlockInterval(isStakingAsync ? rcApi : undefined);
+
+  // On Asset Hub the period is in relay chain blocks, so it is unknown until the relay is connected
+  const options = useMemo(
+    () => createOptions(isStakingAsync && !rcApi ? null : blockTime, voteLockingPeriod, t),
+    [blockTime, isStakingAsync, rcApi, t, voteLockingPeriod]
+  );
 
   return (
     <Dropdown
       className={className}
       label={label}
       onChange={onChange}
-      options={optionsRef.current}
+      options={options}
       value={value}
     />
   );
