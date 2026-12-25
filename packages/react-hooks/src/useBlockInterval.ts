@@ -49,7 +49,11 @@ function useBlockIntervalImpl (apiOverride?: ApiPromise | null): BN {
   });
 
   return useMemo(
-    () => (blockTimeAura || blockTimeBabe) ?? calcInterval(currApi),
+    () => (
+      // useCall keeps the last value when the api is swapped to one without the call
+      (currApi.call.auraApi && blockTimeAura) ||
+      (currApi.call.babeApi && blockTimeBabe)
+    ) ?? calcInterval(currApi),
     [blockTimeAura, blockTimeBabe, currApi]
   );
 }
