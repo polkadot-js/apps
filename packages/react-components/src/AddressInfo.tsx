@@ -282,21 +282,10 @@ function createBalanceItems (formatIndex: number, lookup: Record<string, string>
   // relay chain blocks but derive calculated with wrong block number.
   // We need to recalculate the vested amounts manually.
   const vesting: DeriveBalancesAll | undefined = (vestingBestNumber && vestingData?.isVesting && vestingData.vesting.length > 0)
-    ? (() => {
-      const recalculated = recalculateVesting(vestingData.vesting, vestingBestNumber);
-
-      // The original claimable (calculated with wrong blocks) represents the offset
-      // between what Asset Hub thinks and reality. Add it to get actual claimable.
-      const actualClaimable = recalculated.vestedBalance.add(vestingData.vestedClaimable);
-
-      // Override with recalculated values
-      return {
-        ...vestingData,
-        vestedBalance: recalculated.vestedBalance,
-        vestedClaimable: actualClaimable,
-        vestingLocked: recalculated.vestingLocked
-      } as DeriveBalancesAll;
-    })()
+    ? {
+      ...vestingData,
+      ...recalculateVesting(vestingData.vesting, vestingBestNumber, vestingData.vestingLocked)
+    } as DeriveBalancesAll
     : vestingData;
 
   if (vestingBlockNumber && balanceDisplay.vested && vesting?.isVesting) {
