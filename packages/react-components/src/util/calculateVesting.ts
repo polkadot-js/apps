@@ -4,7 +4,7 @@
 import type { BlockNumber } from '@polkadot/types/interfaces';
 import type { BN } from '@polkadot/util';
 
-import { BN_ZERO, bnMin } from '@polkadot/util';
+import { BN_ZERO, bnMax, bnMin } from '@polkadot/util';
 
 interface VestingSchedule {
   startingBlock: BN;
@@ -28,7 +28,8 @@ interface RecalculatedVesting {
  */
 export function recalculateVesting (
   schedules: VestingSchedule[],
-  currentBlock: BlockNumber
+  currentBlock: BlockNumber,
+  currentLock: BN
 ): RecalculatedVesting {
   let totalVested = BN_ZERO;
   let totalLocked = BN_ZERO;
@@ -64,7 +65,8 @@ export function recalculateVesting (
 
   return {
     vestedBalance: totalVested,
-    vestedClaimable: totalVested, // Will be adjusted in caller with original offset
+    // What vesting.vest() would unlock, zero while currentBlock is behind the last one
+    vestedClaimable: bnMax(BN_ZERO, currentLock.sub(totalLocked)),
     vestingLocked: totalLocked
   };
 }
